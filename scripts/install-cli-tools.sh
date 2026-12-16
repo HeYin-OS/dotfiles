@@ -105,20 +105,66 @@ install_zsh() (
     "$BIN_DIR/zsh" -f -c 'zmodload zsh/datetime && autoload -Uz compinit && compinit -i -D' || return 1
 )
 
+is_elf() {
+    local magic
+    [[ -f "$1" ]] || return 1
+    magic=$(od -An -tx1 -N4 "$1" | tr -d '[:space:]')
+    [[ "$magic" == "7f454c46" ]]
+}
+
+is_usable_binary() {
+    local output
+    [[ -x "$1" ]] || return 1
+    is_elf "$1" || return 1
+    output=$("$1" --version 2>&1) || return 1
+    [[ "$output" =~ [^[:space:]] ]]
+}
+
 install_release() (
-    local name="$1" repo="$2" pattern="$3" tmp binary
-    need curl python3 tar gzip sha256sum find install mktemp || return 1
+    local name="$1" repo="$2" pattern="$3"
+    local tmp binary candidate
+    local -a candidates=()
+
+    need curl python3 tar gzip sha256sum find \
+        install mktemp od tr || return 1
+
     tmp=$(mktemp -d) || return 1
     trap 'rm -rf -- "$tmp"' EXIT
+
     release_asset "$repo" "$pattern" "$tmp" || return 1
+
     mkdir -p "$tmp/unpacked" || return 1
-    tar -xzf "$tmp/archive.tar.gz" -C "$tmp/unpacked" --no-same-owner --no-same-permissions || return 1
-    binary=$(find "$tmp/unpacked" -type f -name "$name" -print -quit) || return 1
-    if [[ -z $binary ]]; then
-        echo "[ERROR] Executable not found in archive: $name" >&2
+
+    tar -xzf "$tmp/archive.tar.gz" \
+        -C "$tmp/unpacked" \
+        --no-same-owner \
+        --no-same-permissions || return 1
+
+    while IFS= read -r -d '' candidate; do
+        if is_elf "$candidate"; then
+            candidates+=("$candidate")
+        fi
+    done < <(
+        find "$tmp/unpacked" -type f -name "$name" -print0
+    )
+
+    if (( ${#candidates[@]} != 1 )); then
+        printf '[ERROR] Expected one ELF binary for %s, found %s\n' \
+            "$name" "${#candidates[@]}" >&2
         return 1
     fi
+
+    binary="${candidates[0]}"
+
     chmod u+x "$binary" || return 1
+
+    if ! is_usable_binary "$binary"; then
+        echo "[ERROR] Invalid executable: $binary" >&2
+        return 1
+    fi
+
+    printf '[INFO] Selected binary: %s\n' "$binary"
+
     "$binary" --version || return 1
     install -m 755 "$binary" "$BIN_DIR/$name" || return 1
 )
@@ -127,7 +173,7 @@ installed=() skipped=() failed=()
 run_install() {
     local name="$1"; shift
     # Only skip a usable user-local program, not a system-wide installation.
-    if [[ -x "$BIN_DIR/$name" ]] && "$BIN_DIR/$name" --version >/dev/null 2>&1; then
+    if is_usable_binary "$BIN_DIR/$name"; then
         if [[ $name != zsh ]] || "$BIN_DIR/zsh" -f -c 'zmodload zsh/datetime && autoload -Uz compinit && compinit -i -D' >/dev/null 2>&1; then
             printf '[SKIP] %s already installed in %s\n' "$name" "$BIN_DIR"
             skipped+=("$name")
