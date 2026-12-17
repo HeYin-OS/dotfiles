@@ -34,6 +34,27 @@ function Lap {
 # 02. 自定义函数与别名
 # -----------------------------------------------------------------------------
 
+# vcpkg
+function vcpkg {
+    & "$env:VCPKG_ROOT\vcpkg.exe" @args
+}
+
+function Update-Vcpkg {
+    git -C $env:VCPKG_ROOT pull --ff-only
+
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Failed to update vcpkg repository.'
+    }
+
+    & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Failed to bootstrap vcpkg.'
+    }
+
+    vcpkg version
+}
+
 # 启动 Emacs 客户端
 function e {
     if (Get-Command emacsclient -ErrorAction SilentlyContinue) {
@@ -237,6 +258,8 @@ else {
     Write-Host 'Install: https://github.com/fastfetch-cli/fastfetch'
 }
 # Lap "Fastfetch Execution Completed"
+
+
 
 # -----------------------------------------------------------------------------
 # 06. 启动耗时汇总
