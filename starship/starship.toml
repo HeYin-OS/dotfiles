@@ -10,7 +10,8 @@ $directory\
 $git_branch\
 $git_status\
 $python\
-${custom.uv}\
+${custom.uv_unix}\
+${custom.uv_windows}\
 $nodejs\
 $rust\
 $c\
@@ -92,8 +93,19 @@ style = "bold #F9E2AF"
 format = "[$symbol$version( \\($virtualenv\\))]($style) "
 detect_files = ["pyproject.toml", "uv.lock", ".python-version"]
 
-[custom.uv]
+[custom.uv_unix]
+os = "unix"
+shell = ["sh"]
 when = 'command -v uv >/dev/null 2>&1 && test -f uv.lock'
+symbol = "▣ "
+style = "bold #89DCEB"
+format = "[$symbol uv]($style) "
+
+[custom.uv_windows]
+os = "windows"
+shell = ["pwsh", "-NoProfile", "-NonInteractive", "-Command"]
+use_stdin = false
+when = 'if ((Get-Command uv -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath uv.lock -PathType Leaf)) { exit 0 } else { exit 1 }'
 symbol = "▣ "
 style = "bold #89DCEB"
 format = "[$symbol uv]($style) "
