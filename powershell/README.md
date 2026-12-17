@@ -30,9 +30,9 @@ cd "$HOME/dotfiles"
 .\scripts\install.ps1
 ```
 
-默认检测并安装 WinGet、Scoop、Git、Oh My Posh、Zoxide、Fastfetch、Emacs、PSReadLine、Terminal-Icons 和 JetBrainsMono Nerd Font。已有依赖会跳过，不主动升级。
+默认检测并安装 WinGet、Git、starship、Zoxide、Fastfetch、Emacs、PSReadLine、Terminal-Icons 和 JetBrainsMono Nerd Font。已有依赖会跳过，不主动升级。
 
-安装完成后重新打开终端，再运行 `-CheckOnly` 检查结果。如 Scoop 安装受执行策略限制，参考 [Scoop 官方安装说明](https://scoop.sh/)；不要为此关闭系统级安全限制。
+安装完成后重新打开终端，再运行 `-CheckOnly` 检查结果。
 
 ## 3. 配置本机开发工具链
 
