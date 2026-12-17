@@ -6,8 +6,10 @@
 # -----------------------------------------------------------------------------
 
 # Windows 控制台编码
-if ($IsWindows -and (Get-Command chcp -ErrorAction SilentlyContinue)) {
-    chcp 65001 > $null
+if ($IsWindows) {
+    [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
+    [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+    $OutputEncoding = [Console]::OutputEncoding
 }
 
 # 记录实际加载的配置文件
