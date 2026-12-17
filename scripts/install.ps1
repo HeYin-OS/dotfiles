@@ -58,37 +58,7 @@ else {
     }
 }
 
-if (Test-Cli scoop) { Add-Result 'Scoop' 'Present' }
-elseif ($CheckOnly) { Add-Result 'Scoop' 'Missing from PATH' }
-else {
-    try {
-        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-        $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-        if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-            throw 'Run the installer in a non-elevated PowerShell session to install Scoop.'
-        }
-        if ((Get-ExecutionPolicy) -notin @('RemoteSigned', 'Unrestricted', 'Bypass')) {
-            throw 'Scoop requires RemoteSigned, Unrestricted or Bypass. Review your execution policy before retrying.'
-        }
-        # 下载官方安装脚本到临时目录，执行后清理
-        $tempInstaller = Join-Path ([IO.Path]::GetTempPath()) ("scoop-install-" + [guid]::NewGuid() + '.ps1')
-        try {
-            Invoke-WebRequest 'https://get.scoop.sh' -OutFile $tempInstaller -ErrorAction Stop
-            & $tempInstaller
-        }
-        finally { Remove-Item -LiteralPath $tempInstaller -Force -ErrorAction SilentlyContinue }
-        Update-SessionPath
-        if (-not (Test-Cli scoop)) { throw 'Scoop is not available in PATH after installation.' }
-        Add-Result 'Scoop' 'Installed'
-    }
-    catch {
-        Add-Result 'Scoop' 'Failed'
-        Write-Warning "$_"
-        Write-Host 'Install: https://scoop.sh/'
-    }
-}
-
-# 03. CLI 程序：使用 WinGet，兼容已有 Scoop/手动安装
+# 03. CLI 程序：使用 WinGet，兼容已有手动安装
 $hasWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
 foreach ($package in $packages) {
     if (Get-Command $package.Command -ErrorAction SilentlyContinue) {
