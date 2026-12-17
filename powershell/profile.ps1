@@ -140,28 +140,31 @@ function ll { Get-ChildItem -Path $Args | Format-Table }
 # 03. 终端提示符与目录跳转
 # -----------------------------------------------------------------------------
 
-# Oh My Posh：加载主题
-$myConfig = Join-Path $PSScriptRoot '../oh-my-posh/default.json'
-if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
-    Write-Warning 'Oh My Posh is not available in PATH. Skipping theme initialization.'
-    Write-Host 'Install: https://ohmyposh.dev/docs/installation/windows'
+# Starship：加载共享主题
+$env:STARSHIP_CONFIG = [IO.Path]::GetFullPath(
+    (Join-Path $PSScriptRoot '../starship/starship.toml')
+)
+
+if (-not (Get-Command starship -ErrorAction SilentlyContinue)) {
+    Write-Warning 'Starship is not available in PATH. Skipping prompt initialization.'
+    Write-Host 'Install: https://starship.rs/guide/'
 }
-elseif (-not (Test-Path -LiteralPath $myConfig -PathType Leaf)) {
-    Write-Warning "Oh My Posh theme not found: $myConfig"
+elseif (-not (Test-Path -LiteralPath $env:STARSHIP_CONFIG -PathType Leaf)) {
+    Write-Warning "Starship configuration not found: $env:STARSHIP_CONFIG"
 }
 else {
     try {
-        $poshInit = oh-my-posh init pwsh --config $myConfig | Out-String
-        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($poshInit)) {
-            throw 'Oh My Posh did not generate a valid initialization script.'
+        $starshipInit = starship init powershell | Out-String
+        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($starshipInit)) {
+            throw 'Starship did not generate a valid initialization script.'
         }
-        Invoke-Expression -Command $poshInit -ErrorAction Stop
+        Invoke-Expression -Command $starshipInit -ErrorAction Stop
     }
     catch {
-        Write-Warning "Oh My Posh initialization failed: $_"
+        Write-Warning "Starship initialization failed: $_"
     }
 }
-# Lap "Oh-My-Posh Logic Finished"
+# Lap "Starship Initialized"
 
 # Zoxide：智能目录跳转
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {

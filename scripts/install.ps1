@@ -10,7 +10,7 @@ if (-not $IsWindows) { Write-Warning 'This installer supports Windows only.'; re
 # 01. 依赖清单
 $packages = @(
     @{ Name = 'Git'; Command = 'git'; Id = 'Git.Git'; Url = 'https://git-scm.com/download/win' }
-    @{ Name = 'Oh My Posh'; Command = 'oh-my-posh'; Id = 'JanDeDobbeleer.OhMyPosh'; Url = 'https://ohmyposh.dev/docs/installation/windows' }
+    @{ Name = 'Starship'; Command = 'starship'; Id = 'Starship.Starship'; Url = 'https://starship.rs/guide/' }
     @{ Name = 'Zoxide'; Command = 'zoxide'; Id = 'ajeetdsouza.zoxide'; Url = 'https://github.com/ajeetdsouza/zoxide' }
     @{ Name = 'Fastfetch'; Command = 'fastfetch'; Id = 'Fastfetch-cli.Fastfetch'; Url = 'https://github.com/fastfetch-cli/fastfetch' }
     @{ Name = 'Emacs'; Command = 'emacsclient'; Id = 'GNU.Emacs'; Url = 'https://www.gnu.org/software/emacs/' }
