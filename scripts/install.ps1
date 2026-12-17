@@ -125,14 +125,30 @@ function Test-JetBrainsMonoNerdFont {
 }
 
 $fontName = 'JetBrainsMono Nerd Font'
-if (Test-JetBrainsMonoNerdFont) { Add-Result $fontName 'Present' }
-elseif ($CheckOnly) { Add-Result $fontName 'Not detected' }
-elseif (Test-Cli oh-my-posh) {
+
+if (Test-JetBrainsMonoNerdFont) {
+    Add-Result $fontName 'Present'
+}
+elseif ($CheckOnly) {
+    Add-Result $fontName 'Not detected'
+}
+elseif (Test-Cli winget) {
     try {
-        oh-my-posh font install JetBrainsMono | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "Font installer exit code: $LASTEXITCODE" }
-        if (Test-JetBrainsMonoNerdFont) { Add-Result $fontName 'Installed' }
-        else { Add-Result $fontName 'Installer completed; verify font registration' }
+        winget install --id DEVCOM.JetBrainsMonoNerdFont `
+            --exact --source winget --no-upgrade `
+            --accept-source-agreements `
+            --accept-package-agreements | Out-Host
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "Font installer exit code: $LASTEXITCODE"
+        }
+
+        if (Test-JetBrainsMonoNerdFont) {
+            Add-Result $fontName 'Installed'
+        }
+        else {
+            Add-Result $fontName 'Installer completed; verify font registration'
+        }
     }
     catch {
         Add-Result $fontName 'Failed'
@@ -142,7 +158,7 @@ elseif (Test-Cli oh-my-posh) {
 }
 else {
     Add-Result $fontName 'Skipped'
-    Write-Warning 'Oh My Posh is unavailable. Restart the terminal and rerun the installer.'
+    Write-Warning 'WinGet is unavailable.'
     Write-Host 'Install: https://www.nerdfonts.com/font-downloads'
 }
 
