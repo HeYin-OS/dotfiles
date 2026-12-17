@@ -231,6 +231,24 @@ else {
     Write-Host 'Command: Install-Module PSReadLine -Scope CurrentUser'
 }
 
+# CLI Argument Completion
+# WinGet
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+    Register-ArgumentCompleter -Native -CommandName winget -ScriptBlock {
+        param($wordToComplete, $commandAst, $cursorPosition)
+
+        $word = $wordToComplete.Replace('"', '""')
+        $ast = $commandAst.ToString().Replace('"', '""')
+
+        winget complete --word="$word" --commandline "$ast" --position $cursorPosition |
+            ForEach-Object {
+                [System.Management.Automation.CompletionResult]::new(
+                    $_, $_, 'ParameterValue', $_
+                )
+            }
+    }
+}
+
 # -----------------------------------------------------------------------------
 # 05. 终端图标与系统信息
 # -----------------------------------------------------------------------------
