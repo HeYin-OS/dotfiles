@@ -38,7 +38,19 @@ function Lap {
 
 # vcpkg
 function vcpkg {
-    & "$env:VCPKG_ROOT\vcpkg.exe" @args
+    if (-not $env:VCPKG_ROOT) {
+        Write-Warning 'VCPKG_ROOT is not configured.'
+        return
+    }
+
+    $exe = Join-Path $env:VCPKG_ROOT 'vcpkg.exe'
+
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+        Write-Warning "vcpkg executable not found: $exe"
+        return
+    }
+
+    & $exe @args
 }
 
 function Update-Vcpkg {
