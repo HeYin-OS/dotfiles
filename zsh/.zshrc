@@ -45,7 +45,7 @@ unset _dotfiles_module _dotfiles_module_path
 
 # 启动耗时（包含 Fastfetch 与插件加载）
 _dotfiles_elapsed=$(( (${EPOCHREALTIME:-$SECONDS} - _dotfiles_start_time) * 1000.0 ))
-printf '\n>>> Total Profile Load Time: %.0f ms\n' "$_dotfiles_elapsed"
+printf '\n\033[32m>>> Total Profile Load Time: %.0f ms\033[0m\n' "$_dotfiles_elapsed"
 
 # 清理临时变量
 unset _dotfiles_start_time _dotfiles_elapsed _dotfiles_first_start
