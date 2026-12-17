@@ -1,5 +1,3 @@
-# 04. 自动补全
-# -----------------------------------------------------------------------------
 autoload -Uz compinit
 _dotfiles_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 

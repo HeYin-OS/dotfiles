@@ -1,5 +1,3 @@
-# 10. 启动信息
-# -----------------------------------------------------------------------------
 # 每个新交互 Shell 显示一次，reload 时不重复
 if (( _dotfiles_first_start )); then
     if (( $+commands[fastfetch] )); then

@@ -1,5 +1,3 @@
-# 06. CLI 工具初始化
-# -----------------------------------------------------------------------------
 # Zoxide：智能目录跳转
 if (( $+commands[zoxide] )); then
     if _dotfiles_init="$(zoxide init zsh)" && [[ -n $_dotfiles_init ]]; then

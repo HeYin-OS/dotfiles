@@ -1,5 +1,3 @@
-# 08. 自定义函数
-# -----------------------------------------------------------------------------
 # 重载仓库配置，不重复清屏或显示 Fastfetch
 unalias reload zshrc 2>/dev/null
 alias reload='source "$DOTFILES_ZSHRC"'

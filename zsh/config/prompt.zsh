@@ -1,5 +1,3 @@
-# 09. Starship
-# -----------------------------------------------------------------------------
 export STARSHIP_CONFIG="$DOTFILES_ROOT/starship/starship.toml"
 
 # 主题缺失时使用基础提示符
